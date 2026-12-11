@@ -1,1 +1,578 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlowAI Complete — Smart Skin Care & Routine Advisor</title>
+  <style>
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --text: #1a1916;
+      --muted: #625f58;
+      --accent: #16654b;
+      --accent-dark: #0f4b37;
+      --accent-soft: #e6f2ed;
+      --border: #e2ddd2;
+      --warn-bg: #fff8eb;
+      --warn-border: #f3d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.55; }
+    .container { max-width: 760px; margin: 0 auto; }
+
+    header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 20px; margin-bottom: 14px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    header h1 { font-size: 1.35rem; color: var(--accent); margin-bottom: 3px; }
+    header p { color: var(--muted); font-size: 0.9rem; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-ghost {
+      background: #f2efe8; border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .btn-ghost:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 14px;
+    }
+
+    .step-title { font-size: 0.98rem; font-weight: 700; margin-top: 14px; margin-bottom: 8px; }
+    .step-title:first-child { margin-top: 0; }
+
+    .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 9px; }
+    .opt-btn {
+      border: 1.5px solid var(--border); background: #fff; color: var(--text);
+      padding: 11px 12px; border-radius: 11px; cursor: pointer; font-weight: 600;
+      text-align: left; font-size: 0.9rem; transition: 0.15s;
+    }
+    .opt-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    textarea, input[type="password"], input[type="text"] {
+      width: 100%; border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 11px 12px; font-size: 0.94rem; background: #fcfbf8; margin-top: 4px; color: var(--text);
+    }
+    textarea:focus, input:focus { outline: none; border-color: var(--accent); background: #fff; }
+
+    .primary-btn {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      padding: 14px; border-radius: 12px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; margin-top: 16px; transition: 0.15s;
+    }
+    .primary-btn:hover { background: var(--accent-dark); }
+    .primary-btn:disabled { opacity: 0.65; cursor: wait; }
+
+    .badge {
+      display: inline-block; font-size: 0.78rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 99px; background: var(--accent); color: #fff; margin-bottom: 8px;
+    }
+
+    .ai-box {
+      background: var(--accent-soft); border: 1px solid #c6e2d6;
+      border-radius: 12px; padding: 15px; margin-top: 12px;
+}
+    .ai-box h3 { color: var(--accent); font-size: 1.04rem; margin-bottom: 8px; }
+    .ai-content p { margin-bottom: 9px; font-size: 0.94rem; }
+    .ai-content ul { padding-left: 18px; margin-bottom: 10px; }
+    .ai-content li { margin-bottom: 5px; font-size: 0.93rem; }
+
+    .habit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+    .habit-item {
+      border: 1px solid var(--border); border-radius: 11px; padding: 11px;
+      background: #fcfbf9; display: flex; gap: 9px; align-items: flex-start; font-size: 0.9rem;
+    }
+    .habit-item input { margin-top: 3px; accent-color: var(--accent); cursor: pointer; }
+
+    .product-card {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      margin-top: 10px; background: #fcfbf9;
+    }
+    .product-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .price { font-weight: 700; color: var(--accent); white-space: nowrap; font-size: 1rem; }
+    .tag {
+      display: inline-block; font-size: 0.75rem; background: #ece8de;
+      padding: 2px 8px; border-radius: 99px; margin-top: 5px; margin-right: 4px;
+    }
+    .buy-link {
+      display: inline-block; margin-top: 10px; background: var(--text); color: #fff;
+      text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    }
+    .buy-link:hover { background: var(--accent); }
+
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .sec-btn {
+      background: #f2efe8; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    .sec-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .notice {
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; color: #5a4314; margin-top: 10px;
+    }
+    .disclaimer {
+      font-size: 0.82rem; color: var(--muted); margin-top: 16px;
+      border-top: 1px solid var(--border); padding-top: 12px;
+    }
+    .history-item {
+      border-bottom: 1px solid var(--border); padding: 10px 0;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.9rem;
+    }
+    .history-item:last-child { border-bottom: none; }
+
+    @media print {
+      header, .header-actions, #settings-panel, #quiz-section, #history-section, .action-row, .buy-link { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>GlowAI Complete</h1>
+        <p>पर्सनल AI स्किन कंसल्टेंट, रूटीन प्लानर और प्रोडक्ट गाइड</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-ghost" onclick="togglePanel('history-section')">📋 पिछली रिपोर्ट</button>
+        <button type="button" class="btn-ghost" onclick="togglePanel('settings-panel')">⚙️ AI सेटअप</button>
+      </div>
+    </header>
+
+    <!-- API Key Setup Panel -->
+    <div id="settings-panel" class="card" style="display:none;">
+      <div class="step-title">Gemini API Key सेटअप</div>
+      <p style="font-size:0.86rem; color:var(--muted);">
+        रियल AI कस्टमाइज्ड जवाब के लिए अपनी Gemini API Key यहाँ डालें। यदि की (Key) खाली रहेगी, तो ऐप अपने स्मार्ट रूटीन इंजन से तुरंत काम करेगा।
+      </p>
+      <input type="password" id="api-key-input" placeholder="AIzaSy..." />
+      <div class="action-row" style="margin-top:10px;">
+        <button type="button" class="sec-btn" style="background:var(--accent); color:#fff; border:none;" onclick="saveApiKey()">सेव करें</button>
+        <button type="button" class="sec-btn" onclick="clearApiKey()">हटाएँ</button>
+      </div>
+      <div class="notice">
+        <strong>सुरक्षा सुझाव:</strong> आम पब्लिक वेबसाइट पर लाइव करते समय API Key को बैकएंड/सर्वर फंक्शन के माध्यम से कॉल करें।
+      </div>
+    </div>
+
+    <!-- Saved Reports History -->
+    <div id="history-section" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:1rem;">हाल की सेव की गई रिपोर्ट्स</h3>
+        <button type="button" class="btn-ghost" onclick="clearHistory()">हिस्ट्री साफ़ करें</button>
+      </div>
+      <div id="history-list"><p style="color:var(--muted); font-size:0.9rem;">अभी कोई रिपोर्ट सेव नहीं है।</p></div>
+    </div>
+
+    <!-- Main Form -->
+    <div id="quiz-section" class="card">
+      <div class="step-title">1. आपकी त्वचा कैसी है? (Skin Type)</div>
+      <div class="options" data-group="skinType">
+        <button type="button" class="opt-btn active" data-val="Oily">ऑयली (Oily)</button>
+        <button type="button" class="opt-btn" data-val="Dry">ड्राई (Dry)</button>
+        <button type="button" class="opt-btn" data-val="Combination">कॉम्बिनेशन</button>
+        <button type="button" class="opt-btn" data-val="Sensitive">सेंसिटिव</button>
+      </div>
+
+      <div class="step-title">2. मुख्य त्वचा समस्या चुनें</div>
+      <div class="options" data-group="concern">
+        <button type="button" class="opt-btn active" data-val="Acne & Pimples">पिंपल्स / एक्ने</button>
+        <button type="button" class="opt-btn" data-val="Dark Spots & Tanning">दाग-धब्बे / टैनिंग</button>
+        <button type="button" class="opt-btn" data-val="Dryness & Dullness">रूखापन / डलनेस</button>
+        <button type="button" class="opt-btn" data-val="Open Pores & Blackheads">ओपन पोर्स / ब्लैकहेड्स</button>
+      </div>
+
+      <div class="step-title">3. प्रति प्रोडक्ट बजट</div>
+      <div class="options" data-group="budget">
+        <button type="button" class="opt-btn active" data-val="500">₹500 तक</button>
+        <button type="button" class="opt-btn" data-val="1000">₹1,000 तक</button>
+        <button type="button" class="opt-btn" data-val="1500">₹1,500 तक</button>
+      </div>
+
+      <div class="step-title">4. दिनचर्या और अतिरिक्त जानकारी (वैकल्पिक)</div>
+      <textarea id="user-note" rows="3" placeholder="उदाहरण: मैं दिन में 2-3 घंटे धूप में रहता हूँ, या मुझे बहुत चिपचिपी क्रीम पसंद नहीं है..."></textarea>
+
+      <button type="button" id="submit-btn" class="primary-btn" onclick="generateFullReport()">
+        पूरा AI स्किन रूटीन और प्रोडक्ट सुझाव बनाएं
+      </button>
+    </div>
+
+    <!-- Result View -->
+    <div id="result-section" class="card" style="display:none;"></div>
+  </div>
+
+  <script>
+    // यहाँ आप अपने प्रोडक्ट्स और एफिलिएट लिंक्स अपडेट कर सकते हैं
+    const CATALOG = [
+      {
+        id: "p1",
+        name: "2% Salicylic Acid Purifying Face Wash",
+        category: "Cleanser",
+        price: 349,
+        skin: ["Oily", "Combination"],
+        concern: ["Acne & Pimples", "Open Pores & Blackheads"],
+        ingredient: "Salicylic Acid",
+        benefit: "अतिरिक्त सीबम, ब्लैकहेड्स और बंद पोर्स की गहराई से सफाई।",
+        url: "https://www.amazon.in/?tag=YOUR-AFFILIATE-TAG"
+      },
+      {
+        id: "p2",
+        name: "Ceramide & Hyaluronic Gentle Cleanser",
+        category: "Cleanser",
+        price: 399,
+        skin: ["Dry", "Sensitive", "Combination"],
+        concern: ["Dryness & Dullness", "Dark Spots & Tanning"],
+        ingredient: "Ceramides + Hyaluronic Acid",
+        benefit: "त्वचा की नमी बनाए रखते हुए कोमल सफाई।",
+        url: "https://www.amazon.in/?tag=YOUR-AFFILIATE-TAG"
+      },
+      {
+        id: "p3",
+        name: "10% Niacinamide + Zinc Clarifying Serum",
+        category: "Serum",
+        price: 599,
+        skin: ["Oily", "Combination", "Sensitive"],
+        concern: ["Acne & Pimples", "Open Pores & Blackheads", "Dark Spots & Tanning"],
+        ingredient: "Niacinamide + Zinc",
+        benefit: "तेल नियंत्रण, पोर्स संतुलन और दाग हल्के करने में सहायक।",
+        url: "https://www.amazon.in/?tag=YOUR-AFFILIATE-TAG"
+      },
+      {
+        id: "p4",
+        name: "10% Vitamin C + Ferulic Glow Serum",
+        category: "Serum",
+        price: 699,
+        skin: ["Oily", "Dry", "Combination"],
+        concern: ["Dark Spots & Tanning", "Dryness & Dullness"],
+        ingredient: "Vitamin C",
+        benefit: "टैनिंग कम करने और असमान रंगत को निखारने में मददगार।",
+        url: "https://www.amazon.in/?tag=YOUR-AFFILIATE-TAG"
+      },
+      {
+        id: "p5",
+        name: "Oil-Free Aqua Gel Moisturizer",
+        category: "Moisturizer",
+        price: 449,
+        skin: ["Oily", "Combination"],
+        concern: ["Acne & Pimples", "Open Pores & Blackheads"],
+        ingredient: "Hyaluronic Acid + Panthenol",
+        benefit: "बिना चिपचिपाहट के हल्की और संतुलित नमी।",
+        url: "https://www.amazon.in/?tag=YOUR-AFFILIATE-TAG"
+      },
+      {
+        id: "p6",
+        name: "Deep Barrier Repair Ceramide Cream",
+        category: "Moisturizer",
+        price: 549,
+        skin: ["Dry", "Sensitive", "Combination"],
+        concern: ["Dryness & Dullness", "Dark Spots & Tanning"],
+        ingredient: "Ceramides + Shea Butter",
+        benefit: "रूखेपन और खिंचाव से राहत देकर स्किन बैरियर मजबूत करता है।",
+        url: "https://www.amazon.in/?tag=YOUR-AFFILIATE-TAG"
+      },
+      {
+        id: "p7",
+        name: "Broad Spectrum SPF 50 PA++++ Sunscreen",
+        category: "Sunscreen",
+        price: 499,
+        skin: ["Oily", "Dry", "Combination", "Sensitive"],
+        concern: ["Acne & Pimples", "Dark Spots & Tanning", "Dryness & Dullness", "Open Pores & Blackheads"],
+        ingredient: "UV Filters + Antioxidant",
+        benefit: "धूप से होने वाली टैनिंग और दाग गहराने से सुरक्षा।",
+        url: "https://www.amazon.in/?tag=YOUR-AFFILIATE-TAG"
+      }
+    ];
+
+    const state = {
+      skinType: "Oily",
+      concern: "Acne & Pimples",
+      budget: 500
+    };
+
+    let lastPlainTextReport = "";
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("glowai_api_key");
+      if (savedKey) document.getElementById("api-key-input").value = savedKey;
+      renderHistory();
+    });
+
+    function togglePanel(id) {
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === "none" ? "block" : "none";
+      if (id === "history-section") renderHistory();
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById("api-key-input").value.trim();
+      localStorage.setItem("glowai_api_key", key);
+      alert(key ? "API Key सेव हो गई है।" : "कृपया वैध API Key डालें।");
+      if (key) togglePanel("settings-panel");
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem("glowai_api_key");
+      document.getElementById("api-key-input").value = "";
+      alert("API Key हटा दी गई है।");
+    }
+
+    document.querySelectorAll(".options").forEach(group => {
+      const key = group.dataset.group;
+      group.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          group.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[key] = key === "budget" ? Number(btn.dataset.val) : btn.dataset.val;
+        });
+      });
+    });
+
+    function matchProducts() {
+      let list = CATALOG.filter(item =>
+        item.price <= state.budget &&
+        (item.skin.includes(state.skinType) || item.concern.includes(state.concern))
+      );
+      if (list.length < 3) {
+        list = CATALOG.filter(item => item.price <= state.budget + 300);
+      }
+      return list.slice(0, 4);
+    }
+
+    function markdownToHtml(md) {
+      const lines = md.split("\n").map(l => l.trim()).filter(Boolean);
+      let html = "";
+      let inList = false;
+
+      for (const line of lines) {
+        const formatted = line.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+        if (formatted.startsWith("- ") || formatted.startsWith("* ")) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += `<li>${formatted.slice(2).trim()}</li>`;
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          html += `<p>${formatted}</p>`;
+        }
+      }
+      if (inList) html += "</ul>";
+      return html;
+    }
+
+    async function callGemini(apiKey, products, note) {
+      const prodText = products.map(p => `- ${p.name} (${p.category}, ₹${p.price}, मुख्य तत्व: ${p.ingredient})`).join("\n");
+      const prompt = `आप एक भरोसेमंद भारतीय स्किन केयर कंसल्टेंट हैं। सरल, स्पष्ट हिंदी में उत्तर दें।
+
+यूज़र विवरण:
+- स्किन टाइप: ${state.skinType}
+- मुख्य समस्या: ${state.concern}
+- बजट: ₹${state.budget} प्रति प्रोडक्ट
+- अतिरिक्त नोट: ${note || "कोई नहीं"}
+
+उपलब्ध प्रोडक्ट्स:
+${prodText}
+
+निम्नलिखित 3 भागों में संक्षिप्त और उपयोगी सलाह दें:
+**1. त्वचा का आकलन**
+**2. सुबह का रूटीन (AM)**
+**3. रात का रूटीन (PM) और जरूरी सावधानियाँ**
+
+नियम: कोई दवा/प्रिस्क्रिप्शन न लिखें और केवल सुरक्षित सामान्य स्किन केयर सलाह दें।`;
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.6, maxOutputTokens: 750 }
+        })
+      });
+
+      if (!response.ok) throw new Error("Gemini request failed");
+      const data = await response.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+
+    function buildLocalPlan(products, note) {
+      const cleanser = products.find(p => p.category === "Cleanser")?.name || "Gentle Cleanser";
+      const serum = products.find(p => p.category === "Serum")?.name || "Targeted Serum";
+      const moisturizer = products.find(p => p.category === "Moisturizer")?.name || "Daily Moisturizer";
+      const sunscreen = products.find(p => p.category === "Sunscreen")?.name || "SPF 50 Sunscreen";
+
+      return `
+        <p><strong>1. त्वचा का आकलन:</strong> आपकी <strong>${state.skinType}</strong> त्वचा और <strong>${state.concern}</strong> के लिए नियमित सफाई, संतुलित नमी और धूप से बचाव सबसे अहम है। ${note ? `आपके नोट ("${note}") को ध्यान में रखते हुए हल्की और नॉन-इरिटेटिंग रूटीन अपनाना सही रहेगा।` : ""}</p>
+        <p><strong>2. सुबह का रूटीन (AM):</strong></p>
+        <ul>
+          <li><strong>स्टेप 1:</strong> ${cleanser} से हल्के हाथ से चेहरा धोएं।</li>
+          <li><strong>स्टेप 2:</strong> ${moisturizer} की पतली परत लगाएं।</li>
+          <li><strong>स्टेप 3:</strong> बाहर जाने से 15 मिनट पहले ${sunscreen} लगाएं।</li>
+        </ul>
+        <p><strong>3. रात का रूटीन (PM) और सावधानियाँ:</strong></p>
+        <ul>
+          <li><strong>स्टेप 1:</strong> ${cleanser} से दिन भर का तेल और प्रदूषण साफ़ करें।</li>
+          <li><strong>स्टेप 2:</strong> ${serum} लगाएं (सप्ताह के शुरुआती दिनों में हफ्ते में 3–4 बार से शुरू करें) और मॉइस्चराइज़र लगाएं।</li>
+          <li><strong>सावधानी:</strong> एक साथ कई नए प्रोडक्ट शुरू न करें और पहले पैच टेस्ट अवश्य करें।</li>
+        </ul>
+      `;
+    }
+
+    function saveToHistory(summary) {
+      const prev = JSON.parse(localStorage.getItem("glowai_history") || "[]");
+      prev.unshift({
+        id: Date.now(),
+        time: new Date().toLocaleString("hi-IN"),
+        skinType: state.skinType,
+        concern: state.concern,
+        budget: state.budget,
+        summary
+      });
+      localStorage.setItem("glowai_history", JSON.stringify(prev.slice(0, 8)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById("history-list");
+      const items = JSON.parse(localStorage.getItem("glowai_history") || "[]");
+      if (!items.length) {
+        container.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">अभी कोई रिपोर्ट सेव नहीं है।</p>`;
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="history-item">
+          <div>
+            <strong>${item.skinType} • ${item.concern}</strong>
+            <div style="font-size:0.8rem; color:var(--muted);">बजट: ₹${item.budget} | ${item.time}</div>
+          </div>
+          <span class="tag">सेव्ड</span>
+        </div>
+      `).join("");
+    }
+
+    function clearHistory() {
+      localStorage.removeItem("glowai_history");
+      renderHistory();
+        }
+    async function generateFullReport() {
+      const btn = document.getElementById("submit-btn");
+      const note = document.getElementById("user-note").value.trim();
+      const apiKey = (localStorage.getItem("glowai_api_key") || "").trim();
+      const matched = matchProducts();
+
+      btn.disabled = true;
+      btn.textContent = "रिपोर्ट तैयार की जा रही है...";
+
+      let planHtml = "";
+      let sourceBadge = "Smart Rule Engine";
+
+      if (apiKey) {
+        try {
+          const aiText = await callGemini(apiKey, matched, note);
+          if (aiText) {
+            planHtml = markdownToHtml(aiText);
+            sourceBadge = "✨ Gemini AI Personalized Plan";
+          }
+        } catch (err) {
+          planHtml = buildLocalPlan(matched, note);
+          sourceBadge = "Smart Fallback Plan";
+        }
+      } else {
+        planHtml = buildLocalPlan(matched, note);
+      }
+
+      const productCardsHtml = matched.map(p => `
+        <div class="product-card">
+          <div class="product-top">
+            <div>
+              <strong>${p.name}</strong>
+              <div>
+                <span class="tag">${p.category}</span>
+                <span class="tag">${p.ingredient}</span>
+              </div>
+            </div>
+            <div class="price">₹${p.price}</div>
+          </div>
+          <p style="margin-top:8px; font-size:0.9rem;">${p.benefit}</p>
+          <a class="buy-link" href="${p.url}" target="_blank" rel="nofollow sponsored">
+            प्रोडक्ट देखें →
+          </a>
+        </div>
+      `).join("");
+
+      const habits = [
+        "दिन भर पर्याप्त पानी पिएं",
+        "तकिए का कवर हर हफ्ते बदलें",
+        "रात में चेहरे पर एक्टिव लगाने से पहले त्वचा सुखा लें",
+        "नए प्रोडक्ट का 24 घंटे पैच टेस्ट करें"
+      ];
+
+      const habitsHtml = habits.map((h, i) => `
+        <label class="habit-item">
+          <input type="checkbox" id="habit-${i}" />
+          <span>${h}</span>
+        </label>
+      `).join("");
+
+      lastPlainTextReport =
+        `GlowAI स्किन रिपोर्ट (${state.skinType} | ${state.concern} | बजट ₹${state.budget})\n` +
+        `सुझाए गए प्रोडक्ट्स:\n` +
+        matched.map(p => `- ${p.name} (₹${p.price})`).join("\n");
+
+      saveToHistory(`${state.skinType} - ${state.concern}`);
+
+      const resultEl = document.getElementById("result-section");
+      resultEl.innerHTML = `
+        <span class="badge">${sourceBadge}</span>
+        <h2>आपकी पर्सनलाइज्ड स्किन केयर रिपोर्ट</h2>
+        <p style="font-size:0.9rem; color:var(--muted); margin-top:2px;">
+          स्किन: <strong>${state.skinType}</strong> • समस्या: <strong>${state.concern}</strong> • बजट: <strong>₹${state.budget}</strong>
+        </p>
+
+        <div class="ai-box">
+          <h3>रूटीन और सलाह</h3>
+          <div class="ai-content">${planHtml}</div>
+        </div>
+
+        <h3 style="margin-top:18px; font-size:1.02rem;">दैनिक आदत चेकलिस्ट (Daily Habits)</h3>
+        <div class="habit-grid">${habitsHtml}</div>
+
+        <h3 style="margin-top:18px; font-size:1.02rem;">चुनिंदा प्रोडक्ट सुझाव</h3>
+        ${productCardsHtml}
+
+        <div class="action-row">
+          <button type="button" class="sec-btn" onclick="copyReport()">📋 समरी कॉपी करें</button>
+          <button type="button" class="sec-btn" onclick="window.print()">🖨️ प्रिंट / PDF सेव करें</button>
+          <button type="button" class="sec-btn" onclick="backToForm()">← नया चेकअप</button>
+        </div>
+
+        <div class="disclaimer">
+          <strong>अस्वीकरण (Disclaimer):</strong> यह केवल सामान्य स्किन केयर जानकारी और शैक्षिक/सूचनात्मक गाइड है; यह किसी भी प्रकार की चिकित्सीय (Medical) सलाह, निदान या उपचार का विकल्प नहीं है। किसी भी त्वचा उत्पाद के उपयोग से पहले पैच टेस्ट करें और गंभीर या लगातार रहने वाली समस्या होने पर योग्य डर्मेटोलॉजिस्ट से परामर्श लें।
+        </div>
+      `;
+
+      document.getElementById("quiz-section").style.display = "none";
+      resultEl.style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "पूरा AI स्किन रूटीन और प्रोडक्ट सुझाव बनाएं";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyReport() {
+      if (!lastPlainTextReport) return;
+      navigator.clipboard.writeText(lastPlainTextReport)
+        .then(() => alert("रिपोर्ट समरी कॉपी हो गई है।"))
+        .catch(() => alert("कॉपी नहीं हो सका, कृपया मैन्युअल रूप से कॉपी करें।"));
+    }
+
+    function backToForm() {
+      document.getElementById("result-section").style.display = "none";
+      document.getElementById("quiz-section").style.display = "block";
+    }
+  </script>
+</body>
+</html>
 
